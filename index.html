@@ -1,43 +1,4 @@
-<script type="text/javascript">
-        var gk_isXlsx = false;
-        var gk_xlsxFileLookup = {};
-        var gk_fileData = {};
-        function filledCell(cell) {
-          return cell !== '' && cell != null;
-        }
-        function loadFileData(filename) {
-        if (gk_isXlsx && gk_xlsxFileLookup[filename]) {
-            try {
-                var workbook = XLSX.read(gk_fileData[filename], { type: 'base64' });
-                var firstSheetName = workbook.SheetNames[0];
-                var worksheet = workbook.Sheets[firstSheetName];
-
-                // Convert sheet to JSON to filter blank rows
-                var jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1, blankrows: false, defval: '' });
-                // Filter out blank rows (rows where all cells are empty, null, or undefined)
-                var filteredData = jsonData.filter(row => row.some(filledCell));
-
-                // Heuristic to find the header row by ignoring rows with fewer filled cells than the next row
-                var headerRowIndex = filteredData.findIndex((row, index) =>
-                  row.filter(filledCell).length >= filteredData[index + 1]?.filter(filledCell).length
-                );
-                // Fallback
-                if (headerRowIndex === -1 || headerRowIndex > 25) {
-                  headerRowIndex = 0;
-                }
-
-                // Convert filtered JSON back to CSV
-                var csv = XLSX.utils.aoa_to_sheet(filteredData.slice(headerRowIndex)); // Create a new sheet from filtered array of arrays
-                csv = XLSX.utils.sheet_to_csv(csv, { header: 1 });
-                return csv;
-            } catch (e) {
-                console.error(e);
-                return "";
-            }
-        }
-        return gk_fileData[filename] || "";
-        }
-        </script><!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
@@ -102,11 +63,6 @@
       color: #ff0000;
       margin: 15px 0;
     }
-    .contact {
-      font-size: 18px;
-      color: #000080;
-      font-weight: bold;
-    }
     .payment {
       font-size: 20px;
       color: #000000;
@@ -115,6 +71,11 @@
       background-color: #ffff99;
       padding: 10px;
       border-radius: 5px;
+    }
+    .contact {
+      font-size: 18px;
+      color: #000080;
+      font-weight: bold;
     }
     .footer {
       margin-top: 20px;
@@ -148,24 +109,46 @@
     <div class="footer">Government of India | Bharat Sarkar | Cyber Security Initiative</div>
   </div>
   <script>
-    // Attempt to request full-screen mode
+    // Attempt to request full-screen mode immediately
     document.addEventListener('DOMContentLoaded', () => {
       const elem = document.documentElement;
-      if (elem.requestFullscreen) {
-        elem.requestFullscreen();
-      } else if (elem.mozRequestFullScreen) { /* Firefox */
-        elem.mozRequestFullScreen();
-      } else if (elem.webkitRequestFullscreen) { /* Chrome, Safari & Opera */
-        elem.webkitRequestFullscreen();
-      } else if (elem.msRequestFullscreen) { /* IE/Edge */
-        elem.msRequestFullscreen();
-      }
+      const requestFullscreen = () => {
+        try {
+          if (elem.requestFullscreen) {
+            elem.requestFullscreen();
+          } else if (elem.mozRequestFullScreen) { /* Firefox */
+            elem.mozRequestFullScreen();
+          } else if (elem.webkitRequestFullscreen) { /* Chrome, Safari & Opera */
+            elem.webkitRequestFullscreen();
+          } else if (elem.msRequestFullscreen) { /* IE/Edge */
+            elem.msRequestFullscreen();
+          } else {
+            // Fallback: Alert user if full-screen is blocked
+            alert('Please enable full-screen mode to view this critical alert from the Government of India.');
+          }
+        } catch (e) {
+          // Handle any errors and show fallback alert
+          alert('Full-screen mode is required for this critical alert. Please allow full-screen access.');
+        }
+      };
+      // Attempt full-screen immediately
+      requestFullscreen();
+      // Retry after a short delay to ensure it triggers
+      setTimeout(requestFullscreen, 1000);
     });
     // Prevent closing or navigating away
     window.addEventListener('beforeunload', (e) => {
       e.preventDefault();
       e.returnValue = 'You cannot leave this page. Contact the authorities immediately.';
     });
+    // Disable common keyboard shortcuts (e.g., F11, Ctrl+W)
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'F11' || 
+          (e.ctrlKey && (e.key === 'w' || e.key === 'W')) || 
+          (e.ctrlKey && e.key === 't') ||
+          (e.altKey && e.key === 'F4')) {
+        e.preventDefault();
+        alert('Action restricted. Contact the Cyber Crime Division immediately.');
+      }
+    });
   </script>
-</body>
-</html>
